@@ -383,6 +383,42 @@ fn partial_journal_tail() {
     original(&f)
 }
 #[test]
+fn repeated_partial_tail_preserves_complete_records() {
+    use std::io::Write;
+    let f = Fixture::new();
+    f.write("a", b"original");
+    let p = plan_map(f.root(), &filemap(&[("a", "b")])).unwrap();
+    let tx = apply(&p).unwrap();
+    let path = tx.join("phase.log");
+    let append_tail = |tail: &[u8]| {
+        let mut log = fs::OpenOptions::new().append(true).open(&path).unwrap();
+        log.write_all(tail).unwrap();
+        log.sync_all().unwrap();
+    };
+    append_tail(b"ROLLB");
+    f.write("a", b"unrelated");
+    assert!(recover(&tx).unwrap_err().contains("restore blocked"));
+    assert_eq!(f.read("a"), b"unrelated");
+    assert_eq!(fs::read(tx.join("stage-0000")).unwrap(), b"original");
+    assert_eq!(
+        fs::read(&path).unwrap(),
+        b"STAGING\nPUBLISHING\nCOMMITTED\nROLLBACK_STAGE\nRESTORING\n"
+    );
+
+    append_tail(b"ROLLED_");
+    fs::rename(f.root().join("a"), f.root().join("unrelated-saved")).unwrap();
+    assert_eq!(recover(&tx).unwrap(), "ROLLED_BACK");
+    assert_eq!(f.read("a"), b"original");
+    assert_eq!(f.read("unrelated-saved"), b"unrelated");
+    assert!(!f.root().join("b").exists());
+    assert!(!tx.join("stage-0000").exists());
+    assert_eq!(
+        fs::read(&path).unwrap(),
+        b"STAGING\nPUBLISHING\nCOMMITTED\nROLLBACK_STAGE\nRESTORING\nROLLED_BACK\n"
+    );
+    assert_eq!(recover(&tx).unwrap(), "ROLLED_BACK");
+}
+#[test]
 fn audit_roundtrip() {
     let (f, p) = cycle();
     let tx = apply(&p).unwrap();

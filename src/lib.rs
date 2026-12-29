@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs::{self, File, OpenOptions},
-    io::{self, Read, Write},
+    io::{self, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -589,8 +589,10 @@ fn append_phase(tx: &Path, s: &str) -> Result<()> {
         .rposition(|c| *c == b'\n')
         .map(|i| i + 1)
         .ok_or("missing journal record")?;
+    // Both apply and recover hold the exclusive root lock. Use write access,
+    // since Windows append-only handles cannot truncate an incomplete record.
     let mut f = OpenOptions::new()
-        .append(true)
+        .write(true)
         .open(&p)
         .map_err(|e| err(&p, e))?;
     if complete < bytes.len() {
@@ -598,7 +600,8 @@ fn append_phase(tx: &Path, s: &str) -> Result<()> {
             .and_then(|_| f.sync_all())
             .map_err(|e| err(&p, e))?;
     }
-    f.write_all(format!("{s}\n").as_bytes())
+    f.seek(SeekFrom::Start(complete as u64))
+        .and_then(|_| f.write_all(format!("{s}\n").as_bytes()))
         .and_then(|_| f.sync_all())
         .map_err(|e| err(&p, e))?;
     sync_dir(tx)
