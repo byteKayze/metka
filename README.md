@@ -19,7 +19,7 @@ This is not a GUI clone of existing bulk renamers. See [RESEARCH.md](RESEARCH.md
 
 ## Quick start
 
-Extract archive and use the Linux binary:
+Extract the archive and use the Linux x86-64 binary (glibc 2.34 or later and a filesystem supporting `renameat2(RENAME_NOREPLACE)`):
 
 ```sh
 chmod +x metka-linux-x64
@@ -58,9 +58,11 @@ The interactive terminal wizard produces a reviewed plan, then stops; apply rema
 
 A plan is intentionally single-use; if you need to repeat it, create a new plan. The journal and stage directory are needed for recovery; do not delete them while a transaction is unfinished. When recovery is blocked, do not overwrite or delete the occupied file; move your unrelated file to safety yourself and run recover once more.
 
+An interruption before journal initialization can leave an empty `.metka-tx-*` directory. No source file has been moved in that case, but automatic recovery cannot authenticate an empty journal and a new apply is refused. Inspect it with other writers stopped. Only if the directory is proven entirely empty (including hidden and staged files) and the original files are independently verified unchanged, move that empty directory outside the batch folder for inspection and create a fresh plan. Never discard a nonempty transaction directory or any staged file.
+
 ## Safety boundary
 
-Use only in folders you own and control, with trusted local filesystems. Close other writers; the folder lock coordinates METKA instances, not all other programs. A filesystem that does not support native no-replace returns an error. File identity + hash checks catch stale plans and many external modifications, but cannot defeat an adversarial concurrent file or directory replacement. The checksum detects accidental plan changes, not malicious tampering by someone who can recalculate it. Hardlinked files and symlinks/reparse points are rejected; non-UTF8 paths, recursive directories, unsafe portable names and ambiguous case/Unicode name collisions are refused. No copying contents into backups occurs; keep a real backup of important data. Linux syncs directory metadata, but hardware/power-loss and network filesystem guarantees are **not claimed**. Windows runtime validation is required before using on important files.
+Use only in folders you own and control, with trusted local filesystems. Close other writers; the folder lock coordinates METKA instances, not all other programs. A filesystem that does not support native no-replace returns an error. File identity + hash checks catch stale plans and many external modifications, but cannot defeat an adversarial concurrent file or directory replacement. The checksum detects accidental plan changes, not malicious tampering by someone who can recalculate it. Hardlinked files and symlink/reparse-point source files are rejected. An explicitly selected root alias may be resolved to its canonical directory; check the resolved folder shown in the plan before applying. Non-UTF8 paths, recursive directories, unsafe portable names and ambiguous case/Unicode name collisions are refused. No copying contents into backups occurs; keep a real backup of important data. Linux syncs directory metadata, but hardware/power-loss and network filesystem guarantees are **not claimed**. Windows runtime validation is required before using on important files.
 
 ## Build and verification
 
