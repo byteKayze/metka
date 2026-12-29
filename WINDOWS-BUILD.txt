@@ -1,0 +1,27 @@
+   Compiling proc-macro2 v1.0.113
+   Compiling version_check v0.9.5
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling winapi-x86_64-pc-windows-gnu v0.4.0
+   Compiling serde v1.0.219
+   Compiling winapi v0.3.9
+   Compiling serde_json v1.0.140
+   Compiling cfg-if v1.0.5
+   Compiling ryu v1.0.23
+   Compiling generic-array v0.14.7
+   Compiling itoa v1.0.19
+   Compiling cpufeatures v0.2.17
+   Compiling memchr v2.8.4
+   Compiling tinyvec v1.13.3
+   Compiling unicode-width v0.2.0
+   Compiling unicode-normalization v0.1.24
+   Compiling syn v2.0.119
+   Compiling fs2 v0.4.3
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.8
+   Compiling serde_derive v1.0.219
+   Compiling metka v0.1.0 (.)
+    Finished `release` profile [optimized] target(s) in 1m 57s

@@ -1,0 +1,16 @@
+128 item transaction elapsed seconds 0.264
+13/13 PASS
+PASS 128 source files untouched during plan
+PASS 128 fingerprint records
+PASS independent source hash and identity
+PASS 128-cycle content and identity
+PASS audit all 128 target identities
+PASS 128-cycle exact original bytes+inode
+PASS audit all 128 originals
+PASS release refuses changed target
+PASS native PTY wizard cancels without write
+PASS actual SIGKILL STAGING
+PASS actual SIGKILL restored STAGING
+PASS actual SIGKILL PUBLISHING
+PASS actual SIGKILL restored PUBLISHING
+PASS production binary ignores test injection variable

@@ -1,0 +1,84 @@
+
+ +----------------------------------------------------------+
+ | METKA // SAFE RENAME WIZARD                              |
+ +----------------------------------------------------------+
+ Preview first. A plan alone changes no files.
+
+ Folder path: 
+/tmp/metka-demo/assets
+ Prefix (empty = none): 
+test_
+ Suffix before extension: 
+
+ Only extension (empty = all): 
+png
+ Lowercase stem? [y/N]: 
+n
+ Numbering start (empty = off): 
+
+
+ +----------------------------------------------------------+
+ | METKA // REVIEW THE TRANSACTION                          |
+ +----------------------------------------------------------+
+ Folder: /tmp/metka-demo/assets
+ Changes: 128  |  Plan SHA-256: 3d7bc08fe9259089352570be364ddedd9bb172d4b24c537b3d8b0f0914a6cf34
+
+ #    SOURCE                       TARGET
+ ------------------------------------------------------------
+   1  asset_000.png              -> test_asset_000.png          
+   2  asset_001.png              -> test_asset_001.png          
+   3  asset_002.png              -> test_asset_002.png          
+   4  asset_003.png              -> test_asset_003.png          
+   5  asset_004.png              -> test_asset_004.png          
+   6  asset_005.png              -> test_asset_005.png          
+   7  asset_006.png              -> test_asset_006.png          
+   8  asset_007.png              -> test_asset_007.png          
+   9  asset_008.png              -> test_asset_008.png          
+  10  asset_009.png              -> test_asset_009.png          
+  11  asset_010.png              -> test_asset_010.png          
+  12  asset_011.png              -> test_asset_011.png          
+  13  asset_012.png              -> test_asset_012.png          
+  14  asset_013.png              -> test_asset_013.png          
+  15  asset_014.png              -> test_asset_014.png          
+  16  asset_015.png              -> test_asset_015.png          
+  17  asset_016.png              -> test_asset_016.png          
+  18  asset_017.png              -> test_asset_017.png          
+  19  asset_018.png              -> test_asset_018.png          
+  20  asset_019.png              -> test_asset_019.png          
+  21  asset_020.png              -> test_asset_020.png          
+  22  asset_021.png              -> test_asset_021.png          
+  23  asset_022.png              -> test_asset_022.png          
+  24  asset_023.png              -> test_asset_023.png          
+  25  asset_024.png              -> test_asset_024.png          
+  26  asset_025.png              -> test_asset_025.png          
+  27  asset_026.png              -> test_asset_026.png          
+  28  asset_027.png              -> test_asset_027.png          
+  29  asset_028.png              -> test_asset_028.png          
+  30  asset_029.png              -> test_asset_029.png          
+  31  asset_030.png              -> test_asset_030.png          
+  32  asset_031.png              -> test_asset_031.png          
+  33  asset_032.png              -> test_asset_032.png          
+  34  asset_033.png              -> test_asset_033.png          
+  35  asset_034.png              -> test_asset_034.png          
+  36  asset_035.png              -> test_asset_035.png          
+  37  asset_036.png              -> test_asset_036.png          
+  38  asset_037.png              -> test_asset_037.png          
+  39  asset_038.png              -> test_asset_038.png          
+  40  asset_039.png              -> test_asset_039.png          
+  41  asset_040.png              -> test_asset_040.png          
+  42  asset_041.png              -> test_asset_041.png          
+  43  asset_042.png              -> test_asset_042.png          
+  44  asset_043.png              -> test_asset_043.png          
+  45  asset_044.png              -> test_asset_044.png          
+  46  asset_045.png              -> test_asset_045.png          
+  47  asset_046.png              -> test_asset_046.png          
+  48  asset_047.png              -> test_asset_047.png          
+  49  asset_048.png              -> test_asset_048.png          
+  50  asset_049.png              -> test_asset_049.png          
+ ... 78 more in saved JSON plan
+ ------------------------------------------------------------
+ Files untouched. Apply requires a separate --yes.
+
+ Save plan as NEW JSON path (empty = cancel): 
+
+ Cancelled. No files modified.

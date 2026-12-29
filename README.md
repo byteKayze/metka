@@ -1,0 +1,81 @@
+![METKA banner](docs/banner.svg)
+
+# METKA / МЕТКА
+
+**Reviewable and recoverable file-name transactions.** Native Rust CLI for developers, artists and asset pipelines. Rename many files without using a destructive overwrite, and undo even after a process was stopped halfway through.
+
+This is not a GUI clone of existing bulk renamers. See [RESEARCH.md](RESEARCH.md) for a brief comparison and the focused product position.
+
+## Why METKA
+
+- **Review:** calculate a complete plan without changing the source files. Save JSON with a plan checksum, SHA-256, file size, modification time and native identity per source.
+- **Check:** validate every original again, including Unicode/case collisions, changed content, hardlinks, invalid components and pre-existing unrelated targets.
+- **Apply:** explicit consent on CLI; two-phase staging enables swaps, cycles, and case-only changes. Linux uses `renameat2(RENAME_NOREPLACE)`; Windows uses `MoveFileExW` without `REPLACE_EXISTING`. No silent replacement fallback.
+- **Audit:** local root lock, persisted journal and read-only identity/content inspection; JSON for machine-readable verification.
+- **Recover:** use an existing transaction directory to restore names. It can resume after process interruption in staging, publishing or recovery. A newly occupied original path stops recovery without replacing it. Clear that conflict yourself and resume.
+- **No network or accounts.** One explicit local folder, ordinary files only.
+
+![Native terminal review output, excerpt from a verified PTY run](docs/terminal-preview.svg)
+
+## Quick start
+
+Extract archive and use the Linux binary:
+
+```sh
+chmod +x metka-linux-x64
+./metka-linux-x64 --help
+./metka-linux-x64 plan ./assets --out rename-plan.json --prefix shot_ --number 1 --ext png
+./metka-linux-x64 inspect rename-plan.json
+./metka-linux-x64 check rename-plan.json
+./metka-linux-x64 apply rename-plan.json --yes
+./metka-linux-x64 journal ./assets
+./metka-linux-x64 status ./assets/.metka-tx-<ID>
+./metka-linux-x64 audit ./assets/.metka-tx-<ID> --json
+./metka-linux-x64 recover ./assets/.metka-tx-<ID> --yes
+```
+
+Substitute the actual transaction directory printed by apply/journal, not the literal placeholder.
+
+Windows (PowerShell):
+
+```powershell
+.\metka-windows-x64.exe ui
+```
+
+The interactive terminal wizard produces a reviewed plan, then stops; apply remains a separate explicit command. You can also use `--prefix`, `--suffix`, `--replace OLD NEW`, `--number START`, `--lower` (stem only), and `--ext png` with `plan`. Default scan ignores hidden files and directories. Use `--map mapping.tsv` for explicitly selected ordinary files and arbitrary filename cycles: each line is UTF-8 old name, literal tab, new name. Cannot combine mapping with generated rules. Plans contain local paths and filenames; only share them with people who should see those paths.
+
+## Verified release checks
+
+33/33 Rust tests (30 default, 3 fault-injection tests including 12 abrupt process exits), all-target/all-feature Clippy with warnings denied, 13/13 independent Linux release checks: full 128-file cycle with unchanged inodes and hashes, actual SIGKILL during staging and publishing, native PTY wizard, audit and conflict refusal. Windows PE32+ x64 cross-built; native Windows execution remains unverified.
+
+## What happens on disk
+
+1. Read-only scan + SHA-256; plan is saved to a **new** file only.
+2. Exclusive METKA folder lock; verify complete plan again; create transaction directory and sync plan plus STAGING journal.
+3. Move all original filenames into unique staging locations; verify identities after each move. Record PUBLISHING before moving into destination names.
+4. Commit after every target is verified. For rollback, collect targets back into staging first; restore originals with the same no-replace semantics.
+5. The journal lives in the folder. `journal` lists states. An unfinished journal blocks a new batch until recovered. `audit` is read-only and tells where each expected file actually is.
+
+A plan is intentionally single-use; if you need to repeat it, create a new plan. The journal and stage directory are needed for recovery; do not delete them while a transaction is unfinished. When recovery is blocked, do not overwrite or delete the occupied file; move your unrelated file to safety yourself and run recover once more.
+
+## Safety boundary
+
+Use only in folders you own and control, with trusted local filesystems. Close other writers; the folder lock coordinates METKA instances, not all other programs. A filesystem that does not support native no-replace returns an error. File identity + hash checks catch stale plans and many external modifications, but cannot defeat an adversarial concurrent file or directory replacement. The checksum detects accidental plan changes, not malicious tampering by someone who can recalculate it. Hardlinked files and symlinks/reparse points are rejected; non-UTF8 paths, recursive directories, unsafe portable names and ambiguous case/Unicode name collisions are refused. No copying contents into backups occurs; keep a real backup of important data. Linux syncs directory metadata, but hardware/power-loss and network filesystem guarantees are **not claimed**. Windows runtime validation is required before using on important files.
+
+## Build and verification
+
+Rust 1.85+; lockfile pins dependencies. First fetch dependencies, then offline build is possible.
+
+```sh
+cargo fetch --locked
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked
+cargo test --locked --features fault-injection
+cargo build --release --locked --offline
+python3 qa_release.py  # Linux release, synthetic fixtures only
+```
+
+The test-only feature simulates interruption after each individual rename. It is not enabled for the release binary. The independent Python harness checks actual release, original inode/hash mapping, terminal input, and SIGKILL recovery. CI workflow is provided for Linux and Windows; cloud CI has not yet been executed. Native Windows support is implemented and cross-built if present in release, but the Windows binary hasn't been tested on a Windows machine. macOS mutation intentionally unsupported.
+
+This is an early release candidate; a proposed MIT license is included for the planned open-source repository. No GitHub publication has been performed. Windows runtime CI and additional filesystem coverage remain release gates.

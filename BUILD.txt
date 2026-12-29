@@ -1,0 +1,2 @@
+   Compiling metka v0.1.0 (.)
+    Finished `release` profile [optimized] target(s) in 32.30s

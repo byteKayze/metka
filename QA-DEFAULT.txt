@@ -1,0 +1,56 @@
+   Compiling metka v0.1.0 (.)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.15s
+     Running unittests src/lib.rs (target/debug/deps/metka-0d92a3650102a0cb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/metka-f46e06f47883d887)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transactions.rs (target/debug/deps/transactions-1173d16357b7dedf)
+
+running 30 tests
+test atomic_no_replace ... ok
+test audit_modified ... ok
+test audit_roundtrip ... ok
+test cycle_roundtrip ... ok
+test duplicate_source ... ok
+test audit_cli_json ... ok
+test case_only ... ok
+test cli_requires_yes ... ok
+test duplicate_target ... ok
+test no_op ... ok
+test occupied_target ... ok
+test identical_content_distinct_identities ... ok
+test hardlink_refused ... ok
+test partial_journal_tail ... ok
+test lock_refused ... ok
+test cli_full_roundtrip ... ok
+test plan_no_overwrite ... ok
+test reserved_names ... ok
+test symlink_refused ... ok
+test plan_target_conflict ... ok
+test same_size_mutation_refused ... ok
+test unicode_collision ... ok
+test stale_destination ... ok
+test pure_plan ... ok
+test rules_det_order ... ok
+test save_load ... ok
+test stale_content ... ok
+test tampered_plan ... ok
+test undo_modified_refused ... ok
+test undo_conflict_refused ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests metka
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
