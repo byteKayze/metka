@@ -24,6 +24,10 @@ jobs:
       - run: cargo +1.85.1 build --locked --release
       - if: runner.os == 'Linux'
         run: python3 qa_release.py
+      - if: runner.os == 'Linux'
+        run: python3 qa_native_release.py target/release/metka
+      - if: runner.os == 'Windows'
+        run: python qa_native_release.py target/release/metka.exe
       - uses: actions/upload-artifact@v4
         with:
           name: metka-${{ matrix.os }}

@@ -46,7 +46,7 @@ The interactive terminal wizard produces a reviewed plan, then stops; apply rema
 
 ## Verified release checks
 
-33/33 Rust tests (30 default, 3 fault-injection tests including 12 abrupt process exits), all-target/all-feature Clippy with warnings denied, 13/13 independent Linux release checks: full 128-file cycle with unchanged inodes and hashes, actual SIGKILL during staging and publishing, native PTY wizard, audit and conflict refusal. Windows PE32+ x64 cross-built; native Windows execution remains unverified.
+Native [Linux / Windows CI](https://github.com/byteKayze/metka/actions/runs/52517466338) passed after the Windows partial-journal repair: Linux 31 default + 3 fault-injection tests, Windows 30 default + 3 fault-injection tests (Unix-only symlink test excluded). The fault tests include 12 abrupt process exits. Independent Linux release checks: 13/13, including a full 128-file cycle preserving inodes and hashes, actual SIGKILL during staging and publishing, PTY wizard, audit and conflict refusal. Consult the release notes for exact binary-level checksums and test results.
 
 ## What happens on disk
 
@@ -62,7 +62,7 @@ An interruption before journal initialization can leave an empty `.metka-tx-*` d
 
 ## Safety boundary
 
-Use only in folders you own and control, with trusted local filesystems. Close other writers; the folder lock coordinates METKA instances, not all other programs. A filesystem that does not support native no-replace returns an error. File identity + hash checks catch stale plans and many external modifications, but cannot defeat an adversarial concurrent file or directory replacement. The checksum detects accidental plan changes, not malicious tampering by someone who can recalculate it. Hardlinked files and symlink/reparse-point source files are rejected. An explicitly selected root alias may be resolved to its canonical directory; check the resolved folder shown in the plan before applying. Non-UTF8 paths, recursive directories, unsafe portable names and ambiguous case/Unicode name collisions are refused. No copying contents into backups occurs; keep a real backup of important data. Linux syncs directory metadata, but hardware/power-loss and network filesystem guarantees are **not claimed**. Windows runtime validation is required before using on important files.
+Use only in folders you own and control, with trusted local filesystems. Close other writers; the folder lock coordinates METKA instances, not all other programs. A filesystem that does not support native no-replace returns an error. File identity + hash checks catch stale plans and many external modifications, but cannot defeat an adversarial concurrent file or directory replacement. The checksum detects accidental plan changes, not malicious tampering by someone who can recalculate it. Hardlinked files and symlink/reparse-point source files are rejected. An explicitly selected root alias may be resolved to its canonical directory; check the resolved folder shown in the plan before applying. Non-UTF8 paths, recursive directories, unsafe portable names and ambiguous case/Unicode name collisions are refused. No copying contents into backups occurs; keep a real backup of important data. Linux syncs directory metadata, but hardware/power-loss and network filesystem guarantees are **not claimed**. Native Windows CI is not a guarantee against power loss or every filesystem; test on disposable files before important data.
 
 ## Build and verification
 
@@ -76,8 +76,9 @@ cargo test --locked
 cargo test --locked --features fault-injection
 cargo build --release --locked --offline
 python3 qa_release.py  # Linux release, synthetic fixtures only
+python3 qa_native_release.py target/release/metka  # Windows: use target/release/metka.exe
 ```
 
-The test-only feature simulates interruption after each individual rename. It is not enabled for the release binary. The independent Python harness checks actual release, original inode/hash mapping, terminal input, and SIGKILL recovery. CI workflow is provided for Linux and Windows; cloud CI has not yet been executed. Native Windows support is implemented and cross-built if present in release, but the Windows binary hasn't been tested on a Windows machine. macOS mutation intentionally unsupported.
+The test-only feature simulates interruption after each individual rename. It is not enabled for the release binary. The independent Python harness checks actual release, original inode/hash mapping, terminal input, and SIGKILL recovery. Native CI runs on Linux and Windows, with both ordinary and fault-injection suites and a release-level smoke using temporary files. macOS mutation intentionally unsupported.
 
-This is an early release candidate; a proposed MIT license is included for the planned open-source repository. No GitHub publication has been performed. Windows runtime CI and additional filesystem coverage remain release gates.
+This is an early MIT-licensed open-source release. See [Releases](https://github.com/byteKayze/metka/releases) for verified platform builds, checksums and limitations. Keep independent backups.
